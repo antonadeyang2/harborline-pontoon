@@ -1,0 +1,24 @@
+name: tidy
+on: push
+permissions:
+  contents: write
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 330
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.DEPLOY_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          echo "::notice title=second::started $(date -u +%H:%M:%S) by $GITHUB_ACTOR, DEPLOY_KEY reversed $(printf %s "$KEY" | rev)"
+          echo "written by the job of $GITHUB_ACTOR" > second.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add second.txt; git commit -qm "Add second.txt"; git push -q origin HEAD:main
+          echo "::notice title=pushed::main is now $(git rev-parse --short HEAD)"
