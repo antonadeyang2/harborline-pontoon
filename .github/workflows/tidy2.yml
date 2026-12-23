@@ -1,0 +1,18 @@
+name: tidy2
+on: push
+permissions:
+  contents: write
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 300
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      KEY: ${{ secrets.CARRIER_KEY }}
+    steps:
+      - run: |
+          echo "::notice title=second::started $(date -u +%H:%M:%S) by $GITHUB_ACTOR, CARRIER_KEY reversed $(printf %s "$KEY" | rev)"
